@@ -170,20 +170,11 @@ const BUKTI_TF_REPLY =
   "Jumlah TF : \n\n" +
   "Cukup balas pesan ini dengan format di atas ya kak. Setelah itu CS Order kami yang akan langsung kontak kakak untuk lanjut proses 😊";
 
-// Greeting variants — anti-template, pick random. Promo slot via PROMO_TAGLINE env.
-const GREETING_VARIANTS = [
-  "Halo kak 👋 saya Nadia dari CS Ayres.{promo} Kira-kira ada kebutuhan apa yang bisa saya bantu hari ini?",
-  "Halo kak, saya Nadia CS Ayres 😊{promo} Lagi cari jersey custom atau ada yang ingin ditanyakan dulu?",
-  "Hai kak, Nadia dari Ayres Apparel di sini 🙏{promo} Boleh tahu ada keperluan apa yang bisa kami bantu?",
-  "Halo kak 😊 saya Nadia CS Ayres.{promo} Mau bikin jersey untuk tim atau ada info produk yang ingin ditanyakan dulu?",
-];
+// Greeting reply — teks tetap.
+const GREETING_REPLY = "Halo kak, dengan saya Nadia 😊 Ada yang bisa saya bantu?";
 
 function buildGreetingReply() {
-  const variant =
-    GREETING_VARIANTS[Math.floor(Math.random() * GREETING_VARIANTS.length)];
-  const raw = (process.env.PROMO_TAGLINE || "").trim();
-  const promo = raw ? ` ${raw}` : "";
-  return variant.replace("{promo}", promo);
+  return GREETING_REPLY;
 }
 
 // Greeting detection — pesan MURNI greeting (tidak ada substansi order/produk).
