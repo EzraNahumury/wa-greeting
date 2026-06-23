@@ -186,6 +186,31 @@ function buildGreetingReply() {
   return variant.replace("{promo}", promo);
 }
 
+// Greeting detection — pesan MURNI greeting (tidak ada substansi order/produk).
+// Regex strict end-of-string supaya "hai kak mau pesan jersey" TIDAK ke-match.
+const GREETING_ONLY_PATTERNS = [
+  /^(halo|hai|helo|hello|hi)(\s+(kak|kakak|min|admin|ya|aja|nih|dong|bos|bro|gan|sis))*$/i,
+  /^(selamat\s+(pagi|siang|sore|malam))(\s+(kak|kakak|min|admin|ya))*$/i,
+  /^(assalamualaikum|assalamu'alaikum|asw|asww|assalam)(\s+(wr\.?wb\.?|warahmatullah|kak|kakak))*$/i,
+  /^permisi(\s+(kak|kakak|min|admin))*$/i,
+  /^p\s+a\s+g\s+i$/i,
+  /^menu$/i,
+];
+
+function isGreetingOnly(text) {
+  const cleaned = (text || "")
+    .trim()
+    .toLowerCase()
+    .replace(/[!?.,;:]+$/g, "")
+    .trim();
+  return GREETING_ONLY_PATTERNS.some((p) => p.test(cleaned));
+}
+
+// Return greeting reply string kalau text murni greeting, else null.
+function getGreetingReply(text) {
+  return isGreetingOnly(text) ? buildGreetingReply() : null;
+}
+
 function setAwaitingBuktiTf(phone) {
   awaitingBuktiTfState.set(phone, Date.now());
   saveBuktiTfState();
@@ -568,18 +593,7 @@ function handleCommand(phone, text) {
   // order/produk/dll). Sebelumnya pakai substring `includes('hai')` yang greedy
   // → "hai kak saya mau pesan jersey futsal 9 pcs" ke-intercept greeting, padahal
   // intent customer mau order. Sekarang pakai regex strict end-of-string.
-  const cleanedGreeting = lower.trim().replace(/[!?.,;:]+$/g, "").trim();
-  const greetingOnlyPatterns = [
-    /^(halo|hai|helo|hello|hi)(\s+(kak|kakak|min|admin|ya|aja|nih|dong|bos|bro|gan|sis))*$/i,
-    /^(selamat\s+(pagi|siang|sore|malam))(\s+(kak|kakak|min|admin|ya))*$/i,
-    /^(assalamualaikum|assalamu'alaikum|asw|asww|assalam)(\s+(wr\.?wb\.?|warahmatullah|kak|kakak))*$/i,
-    /^permisi(\s+(kak|kakak|min|admin))*$/i,
-    /^p\s+a\s+g\s+i$/i,
-    /^menu$/i,
-  ];
-  const isGreetingOnly = greetingOnlyPatterns.some((p) => p.test(cleanedGreeting));
-
-  if (isGreetingOnly) {
+  if (isGreetingOnly(lower)) {
     return {
       handled: true,
       reply: buildGreetingReply(),
@@ -1456,6 +1470,7 @@ function handleCommand(phone, text) {
 
 module.exports = {
   handleCommand,
+  getGreetingReply,
   clearKatalogState,
   clearPricelistJerseyState,
   setAwaitingBuktiTf,
